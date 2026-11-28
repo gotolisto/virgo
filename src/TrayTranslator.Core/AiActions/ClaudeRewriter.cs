@@ -24,9 +24,9 @@ public interface IAiRewriter
 }
 
 /// <summary>
-/// Claude through the official Anthropic SDK: one Messages API request per action, effort low (the work is a short
-/// edit, and people wait for it), with the server-side refusal fallback turned on so a policy decline is retried on
-/// another model inside the same call.
+/// Claude through the official Anthropic SDK: one Messages API request per action, effort low and thinking off where
+/// the model allows it (the work is a short edit, and people wait for it), with the server-side refusal fallback
+/// turned on so a policy decline is retried on another model inside the same call.
 /// </summary>
 public sealed partial class ClaudeRewriter : IAiRewriter
 {
@@ -80,6 +80,7 @@ public sealed partial class ClaudeRewriter : IAiRewriter
             Betas = [AnthropicBeta.ServerSideFallback2026_07_01],
             Fallbacks = new Default(),
             OutputConfig = new BetaOutputConfig { Effort = Effort.Low },
+            Thinking = ThinkingFor(model),
             System = AiPrompt.System,
             Messages = [new BetaUserMessageParam { Content = AiPrompt.UserMessage(instruction, selectedText) }],
         };
@@ -118,6 +119,18 @@ public sealed partial class ClaudeRewriter : IAiRewriter
         var client = NewClient(apiKey.Trim());
         _ = await CallAsync(() => client.Models.List(cancellationToken: ct), ct).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// No thinking where the model allows it: polishing text gains nothing from it, and it is most of the wait.
+    /// Sonnet 5.5 turns thinking off with <c>between_tools</c> (its fallback model gets it disabled); Haiku 5.5 takes
+    /// <c>disabled</c>. Opus 5.5 cannot turn thinking off, so it keeps its default; low effort keeps that short.
+    /// </summary>
+    internal static BetaThinkingConfigParam? ThinkingFor(string model) => model switch
+    {
+        "claude-sonnet-5-5" => new BetaThinkingConfigBetweenTools(),
+        "claude-haiku-5-5" => new BetaThinkingConfigDisabled(),
+        _ => null,
+    };
 
     /// <summary>Turns SDK and network failures into <see cref="AiException"/>, most specific first.</summary>
     private async Task<T> CallAsync<T>(Func<Task<T>> call, CancellationToken ct)
@@ -159,6 +172,12 @@ public sealed partial class ClaudeRewriter : IAiRewriter
         catch (AnthropicIOException ex)
         {
             throw Fail(AiErrorKind.NoConnection, ex);
+        }
+        catch (Exception ex) when (ex is AnthropicException or System.Text.Json.JsonException)
+        {
+            // Anything else from the SDK (an answer it could not read, a broken stream): a popup with Retry, never a
+            // spinner left running.
+            throw Fail(AiErrorKind.ServerError, ex);
         }
         catch (HttpRequestException ex)
         {

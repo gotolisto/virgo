@@ -64,10 +64,41 @@ public sealed class ClaudeRewriterTests : IDisposable
         Assert.Equal("default", root.GetProperty("fallbacks").GetString());
         Assert.Equal("low", root.GetProperty("output_config").GetProperty("effort").GetString());
         Assert.Equal(AiPrompt.System, root.GetProperty("system").GetString());
-        Assert.False(root.TryGetProperty("thinking", out _));
+        Assert.Equal("between_tools", root.GetProperty("thinking").GetProperty("type").GetString());
         var message = Assert.Single(root.GetProperty("messages").EnumerateArray());
         Assert.Equal("user", message.GetProperty("role").GetString());
         Assert.Equal(AiPrompt.UserMessage("Make it formal", "hey there"), message.GetProperty("content").GetString());
+    }
+
+    [Theory]
+    [InlineData("claude-sonnet-5-5", "between_tools")]
+    [InlineData("claude-haiku-5-5", "disabled")]
+    [InlineData("claude-opus-5-5", null)]
+    public async Task Turns_thinking_off_where_the_model_allows_it(string model, string? expected)
+    {
+        _model = model;
+        _handler.Respond(HttpStatusCode.OK, Message("ok"));
+
+        await Rewriter().RewriteAsync("x", "y", CancellationToken.None);
+
+        using var body = JsonDocument.Parse(_handler.Requests[0].Body!);
+        var hasThinking = body.RootElement.TryGetProperty("thinking", out var thinking);
+        Assert.Equal(expected, hasThinking ? thinking.GetProperty("type").GetString() : null);
+        if (hasThinking)
+        {
+            // between_tools and disabled take no other field.
+            Assert.Single(thinking.EnumerateObject());
+        }
+    }
+
+    [Fact]
+    public async Task An_answer_the_sdk_cannot_read_is_an_error_not_a_hang()
+    {
+        _handler.Respond(HttpStatusCode.OK, "this is not json");
+
+        var ex = await Assert.ThrowsAsync<AiException>(() => Rewriter().RewriteAsync("x", "y", CancellationToken.None));
+
+        Assert.Equal(AiErrorKind.ServerError, ex.Kind);
     }
 
     [Fact]
