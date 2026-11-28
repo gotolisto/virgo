@@ -7,7 +7,7 @@
 # The run fails if the tag does not match <Version>, or CHANGELOG.md has no dated section with entries for it.
 #
 # Run it by hand (Actions → Release → Run workflow) for a dry run: same build, tests and packaging,
-# nothing published; the installer is attached to the run as an artifact.
+# nothing published; only the installer (Setup.exe) is attached to the run as an artifact.
 #
 # No secrets are stored for this workflow. GITHUB_TOKEN is the token GitHub issues to every run.
 
@@ -128,10 +128,13 @@ jobs:
             --publish \
             --merge
 
-      - name: Keep the packages (dry run)
+      # Only the installer: the update packages and feed files exist for installed copies to download from a
+      # published release, and Setup.exe already contains the full package.
+      - name: Keep the installer (dry run)
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v6
         with:
-          name: tray-translator-${{ steps.version.outputs.version }}
-          path: artifacts/releases/
+          name: tray-translator-${{ steps.version.outputs.version }}-setup
+          path: artifacts/releases/TrayTranslator-win-Setup.exe
+          if-no-files-found: error
           retention-days: 7
