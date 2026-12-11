@@ -12,12 +12,13 @@ Versions follow [semantic versioning](https://semver.org/) (MAJOR.MINOR.PATCH): 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 - **AI actions.** Select text, press a shortcut of your own twice (for example Alt+C+C), and Claude rewrites
   the selection in place following your instruction, such as "polish this text" or "polish it and return
   it in Spanish". Set up the Claude API key, the model and the actions under Settings → *AI actions
   (Claude)*. Two examples are included, switched off until you turn them on.
-
 - **Spanish (Latin America).** A new language choice, next to Spanish, so translations read as Mexican and
   Latin American Spanish instead of Spain Spanish. Choose it as Language A or B, or add it under *More
   languages*, then pick it in the popup header (shown as **ES-LA**). It uses DeepL's Latin American
