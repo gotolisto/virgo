@@ -50,7 +50,7 @@ public sealed class AiActionList : IReadOnlyList<AiAction>, IEquatable<AiActionL
         new AiAction(
             "Polish in Spanish",
             new Shortcut(ModifierKeys.Alt, 'S'),
-            "Polish this text and return it in Spanish: fix any mistakes and make it read clearly and naturally, keeping its meaning and tone.",
+            "Polish this text and return it in Mexican Spanish (Latin American vocabulary, using ustedes rather than vosotros): fix any mistakes and make it read clearly and naturally, keeping its meaning and tone.",
             Enabled: false),
     ]);
 

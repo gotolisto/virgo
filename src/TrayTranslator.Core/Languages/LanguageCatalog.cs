@@ -5,7 +5,8 @@ namespace TrayTranslator.Core.Languages;
 /// <summary>
 /// Languages supported by both DeepL and Google Cloud Translation, so either engine can serve any pair.
 /// English and Portuguese targets use DeepL's regional variants (EN-US, PT-BR) and Chinese uses
-/// Simplified (ZH-HANS / zh-CN).
+/// Simplified (ZH-HANS / zh-CN). Plain Spanish is European Spanish; "Spanish (Latin America)" targets DeepL's
+/// ES-419. Google has no Latin American variant, so it falls back to plain "es".
 /// </summary>
 public static class LanguageCatalog
 {
@@ -19,6 +20,7 @@ public static class LanguageCatalog
         new("el", "Greek", "EL", "EL", "EL", "el"),
         new("en", "English", "EN", "EN", "EN-US", "en"),
         new("es", "Spanish", "ES", "ES", "ES", "es"),
+        new("es-419", "Spanish (Latin America)", "ES-LA", "ES", "ES-419", "es"),
         new("et", "Estonian", "ET", "ET", "ET", "et"),
         new("fi", "Finnish", "FI", "FI", "FI", "fi"),
         new("fr", "French", "FR", "FR", "FR", "fr"),

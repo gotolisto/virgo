@@ -34,7 +34,7 @@ public sealed partial class TranslationService
     {
         var s = _settings();
         var a = LanguageCatalog.Find(s.LanguageA) ?? LanguageCatalog.Get(AppSettings.DefaultLanguageA);
-        var b = LanguageCatalog.Find(s.LanguageB) ?? LanguageCatalog.Get(a.Code == "es" ? "en" : "es");
+        var b = LanguageCatalog.Find(s.LanguageB) ?? LanguageCatalog.Get(a.Family == "es" ? "en" : "es");
         return (a, b);
     }
 
@@ -76,7 +76,7 @@ public sealed partial class TranslationService
             // Engine detection said the text was already in A (e.g. a short English phrase the local detector
             // could not call): translate it into B instead, so English text gives Spanish. Only for the automatic
             // direction: a language the user picked is never overridden.
-            if (forcedDirection is null && direction.Source is null && shownSource?.Code == direction.Target.Code)
+            if (forcedDirection is null && direction.Source is null && shownSource?.Family == direction.Target.Family)
             {
                 direction = new TranslationDirection(direction.Target, direction.Target.Code == a.Code ? b : a);
                 var notice = routed.Notice;

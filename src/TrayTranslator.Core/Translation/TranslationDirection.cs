@@ -28,12 +28,12 @@ public static class DirectionResolver
 
         if (detection.LanguageCode is { } code && detection.Confidence >= confidenceThreshold)
         {
-            if (string.Equals(code, languageA.Code, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(code, languageA.Family, StringComparison.OrdinalIgnoreCase))
             {
                 return new TranslationDirection(languageA, languageB);
             }
 
-            if (string.Equals(code, languageB.Code, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(code, languageB.Family, StringComparison.OrdinalIgnoreCase))
             {
                 return new TranslationDirection(languageB, languageA);
             }
@@ -49,7 +49,7 @@ public static class DirectionResolver
     public static TranslationDirection ToTarget(Language? shownSource, Language target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        var source = shownSource is not null && shownSource.Code != target.Code ? shownSource : null;
+        var source = shownSource is not null && shownSource.Family != target.Family ? shownSource : null;
         return new TranslationDirection(source, target);
     }
 

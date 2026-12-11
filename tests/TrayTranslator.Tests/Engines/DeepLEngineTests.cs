@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using TrayTranslator.Core.Engines;
+using TrayTranslator.Core.Languages;
 using TrayTranslator.Tests.Support;
 
 namespace TrayTranslator.Tests.Engines;
@@ -53,6 +54,18 @@ public sealed class DeepLEngineTests : IDisposable
         Assert.Equal("EN-US", body.RootElement.GetProperty("target_lang").GetString());
         Assert.Equal("ES", body.RootElement.GetProperty("source_lang").GetString());
         Assert.DoesNotContain("auth_key", request.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Latin_America_Spanish_asks_DeepL_for_ES_419()
+    {
+        _handler.Respond(HttpStatusCode.OK, OkBody);
+
+        await Engine().TranslateAsync("Hello", Lang.En, LanguageCatalog.Get("es-419"), CancellationToken.None);
+
+        using var body = JsonDocument.Parse(_handler.Requests[0].Body!);
+        Assert.Equal("ES-419", body.RootElement.GetProperty("target_lang").GetString());
+        Assert.Equal("EN", body.RootElement.GetProperty("source_lang").GetString());
     }
 
     [Fact]

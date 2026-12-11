@@ -18,7 +18,16 @@ Versions follow [semantic versioning](https://semver.org/) (MAJOR.MINOR.PATCH): 
   it in Spanish". Set up the Claude API key, the model and the actions under Settings → *AI actions
   (Claude)*. Two examples are included, switched off until you turn them on.
 
+- **Spanish (Latin America).** A new language choice, next to Spanish, so translations read as Mexican and
+  Latin American Spanish instead of Spain Spanish. Choose it as Language A or B, or add it under *More
+  languages*, then pick it in the popup header (shown as **ES-LA**). It uses DeepL's Latin American
+  Spanish; Google has no such variant and still writes plain Spanish. If you already use Spanish, switch
+  to *Spanish (Latin America)* in Settings.
+
 ### Changed
+- The example AI action "Polish in Spanish" now returns Mexican Spanish. New installs get this; if you
+  already have the action, edit its instruction under Settings → *AI actions (Claude)* and replace
+  "Spanish" with "Mexican Spanish".
 - Releases no longer include `TrayTranslator-win-Portable.zip`. Download `TrayTranslator-win-Setup.exe` to
   install; the zip was a second, 80 MB copy of the app that nothing needed.
 

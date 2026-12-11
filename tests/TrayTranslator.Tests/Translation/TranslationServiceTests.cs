@@ -67,6 +67,44 @@ public class TranslationServiceTests
     }
 
     [Fact]
+    public async Task Spanish_text_goes_to_English_when_B_is_Latin_America_Spanish()
+    {
+        var translator = new ScriptedTranslator().Answer("Good morning");
+        var settings = new AppSettings { LanguageA = "en", LanguageB = "es-419" };
+
+        var outcome = await Service(new DetectionResult("es", 0.9), translator, settings).TranslateAsync("Buenos días", null, CancellationToken.None);
+
+        var success = Assert.IsType<TranslationOutcome.Success>(outcome);
+        Assert.Equal(("es-419", "en"), (translator.Calls[0].Source?.Code, translator.Calls[0].Target.Code));
+        Assert.Equal("ES-LA → EN", PopupText.Direction(success.ShownSource, success.Direction.Target));
+    }
+
+    [Fact]
+    public async Task English_text_goes_to_Latin_America_Spanish()
+    {
+        var translator = new ScriptedTranslator().Answer("Buenos días");
+        var settings = new AppSettings { LanguageA = "en", LanguageB = "es-419" };
+
+        await Service(new DetectionResult("en", 0.9), translator, settings).TranslateAsync("Good morning", null, CancellationToken.None);
+
+        Assert.Equal(("en", "es-419"), (translator.Calls[0].Source?.Code, translator.Calls[0].Target.Code));
+    }
+
+    [Fact]
+    public async Task Engine_detected_Spanish_counts_as_A_when_A_is_Latin_America_Spanish()
+    {
+        var translator = new ScriptedTranslator().Answer("Hola", detected: Lang.Es).Answer("Hello");
+        var settings = new AppSettings { LanguageA = "es-419", LanguageB = "en" };
+
+        var outcome = await Service(new DetectionResult("it", 0.1), translator, settings).TranslateAsync("Hola", null, CancellationToken.None);
+
+        var success = Assert.IsType<TranslationOutcome.Success>(outcome);
+        Assert.Equal("Hello", success.Text);
+        Assert.Equal(2, translator.Calls.Count);
+        Assert.Equal(("es-419", "en"), (translator.Calls[1].Source?.Code, translator.Calls[1].Target.Code));
+    }
+
+    [Fact]
     public async Task Other_language_goes_to_A_and_shows_the_engine_detection()
     {
         var translator = new ScriptedTranslator().Answer("Hello everyone", detected: Lang.Fr);

@@ -58,6 +58,14 @@ public class AppSettingsTests
     }
 
     [Fact]
+    public void Latin_America_Spanish_survives_normalization()
+    {
+        var s = new AppSettings { LanguageA = "en", LanguageB = "ES-419", ExtraLanguages = new LanguageList(["es"]) }.Normalize();
+        Assert.Equal(("en", "es-419"), (s.LanguageA, s.LanguageB));
+        Assert.Equal(new LanguageList(["es"]), s.ExtraLanguages);
+    }
+
+    [Fact]
     public void Empty_languages_fall_back_to_defaults()
     {
         var s = new AppSettings { LanguageA = "", LanguageB = "  " }.Normalize();
