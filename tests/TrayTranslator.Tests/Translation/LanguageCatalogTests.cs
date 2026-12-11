@@ -34,6 +34,28 @@ public class LanguageCatalogTests
     }
 
     [Fact]
+    public void Spanish_is_European_and_Latin_America_is_a_separate_choice()
+    {
+        var spain = LanguageCatalog.Get("es");
+        var latam = LanguageCatalog.Get("es-419");
+
+        Assert.Equal("ES", spain.DeepLTarget);
+        Assert.Equal("ES-419", latam.DeepLTarget);
+        Assert.Equal("ES", latam.DeepLSource);
+        Assert.Equal("es", latam.GoogleCode);
+        Assert.Equal("es", latam.Family);
+        Assert.NotEqual(spain.Abbreviation, latam.Abbreviation);
+    }
+
+    [Theory]
+    [InlineData("ES", "es")]
+    [InlineData("es-419", "es")]
+    public void Spanish_engine_codes_map_to_plain_Spanish(string engineCode, string expected)
+    {
+        Assert.Equal(expected, LanguageCatalog.FromEngineCode(engineCode)?.Code);
+    }
+
+    [Fact]
     public void English_and_Portuguese_targets_use_DeepL_variants()
     {
         Assert.Equal("EN-US", LanguageCatalog.Get("en").DeepLTarget);

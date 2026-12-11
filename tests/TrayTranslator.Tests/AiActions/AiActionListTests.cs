@@ -27,6 +27,13 @@ public sealed class AiActionListTests : IDisposable
     }
 
     [Fact]
+    public void The_Spanish_example_asks_for_Mexican_Spanish()
+    {
+        var spanish = AiActionList.Defaults.Single(a => a.Name == "Polish in Spanish");
+        Assert.Contains("Mexican Spanish", spanish.Instruction, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Compares_by_content()
     {
         Assert.Equal(new AiActionList([Action(AltC)]), new AiActionList([Action(AltC)]));

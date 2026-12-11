@@ -6,6 +6,11 @@ translation appears in a popup next to the cursor.
 - Works in any app that can copy text: browsers, Notepad, Word, Outlook, PDF readers.
 - Translates between your two languages (English ⇄ Spanish by default). Text in any other language is
   translated into your first language.
+- **Spanish for Mexico and Latin America:** pick **Spanish (Latin America)** instead of **Spanish** in
+  Settings. DeepL then writes Latin American Spanish (*ustedes*, *computadora*) instead of the Spain Spanish
+  of plain **Spanish** (*vosotros*, *ordenador*). Google has no Latin American variant, so when Google
+  serves the translation (DeepL out of allowance, or Google chosen as the default engine) it writes plain
+  Spanish.
 - Uses **DeepL API Free** and **Google Cloud Translation**, with your own keys. When one runs out of
   its monthly allowance, the other takes over.
 - **AI actions:** select text, press a shortcut of your own twice (for example **Alt+C+C**), and Claude
@@ -61,7 +66,7 @@ The app starts with two examples, both off until you tick **Active**:
 | Action | Shortcut | Instruction |
 | --- | --- | --- |
 | Polish | Alt+C+C | Fix spelling, grammar and punctuation, keep meaning, tone and length, reply in the text's own language |
-| Polish in Spanish | Alt+S+S | Polish the text and return it in Spanish |
+| Polish in Spanish | Alt+S+S | Polish the text and return it in Mexican Spanish |
 
 Things to know:
 

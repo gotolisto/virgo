@@ -1,4 +1,5 @@
 using TrayTranslator.Core.Detection;
+using TrayTranslator.Core.Languages;
 using TrayTranslator.Core.Translation;
 using TrayTranslator.Tests.Support;
 
@@ -18,6 +19,25 @@ public class DirectionResolverTests
     {
         var d = DirectionResolver.Resolve(new DetectionResult("es", 0.9), Lang.En, Lang.Es);
         Assert.Equal(("es", "en"), (d.Source?.Code, d.Target.Code));
+    }
+
+    [Fact]
+    public void Detected_Spanish_matches_the_Latin_America_variant()
+    {
+        var latam = LanguageCatalog.Get("es-419");
+
+        var toEnglish = DirectionResolver.Resolve(new DetectionResult("es", 0.9), Lang.En, latam);
+        Assert.Equal(("es-419", "en"), (toEnglish.Source?.Code, toEnglish.Target.Code));
+
+        var toLatam = DirectionResolver.Resolve(new DetectionResult("en", 0.9), Lang.En, latam);
+        Assert.Equal(("en", "es-419"), (toLatam.Source?.Code, toLatam.Target.Code));
+    }
+
+    [Fact]
+    public void Menu_target_in_the_same_language_family_lets_the_engine_detect_the_source()
+    {
+        var d = DirectionResolver.ToTarget(Lang.Es, LanguageCatalog.Get("es-419"));
+        Assert.Null(d.Source);
     }
 
     [Fact]
